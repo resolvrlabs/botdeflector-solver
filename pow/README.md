@@ -39,7 +39,7 @@ The executable prints the answer as JSON:
 }
 ```
 
-The `solution` array contains one entry for each challenge in the token, usually three. The executable can also read the token, or a JSON document of the form `{"challenges": [...], "params": {...}}`, from standard input. The executable accepts two options: `--timeout-ms N` sets the time limit in milliseconds (5000 by default), and `--pretty` formats the output. The exit code is 0 if the challenge was solved, 1 for incorrect usage, 2 for invalid input, 3 if the parameters exceed the size limits, and 4 if no cycle was found or the time limit expired.
+The `solution` array contains one entry for each challenge in the token, usually three. The executable can also read the token, or a JSON document of the form `{"challenges": [...], "params": {...}}`, from standard input. The executable accepts three options: `--timeout-ms N` sets the time limit in milliseconds (5000 by default), `--pretty` formats the output, and `--fast` uses the faster solver in [`rust/src/fast.rs`](rust/src/fast.rs), which gives the same answers. The exit code is 0 if the challenge was solved, 1 for incorrect usage, 2 for invalid input, 3 if the parameters exceed the size limits, and 4 if no cycle was found or the time limit expired.
 
 The following command installs the executable without cloning the repository:
 

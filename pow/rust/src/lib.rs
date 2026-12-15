@@ -14,6 +14,8 @@
 //!
 //! The JSON is `{"solution": [...], "params": {...}}`: both go into the `pow/verify` body as they are.
 
+pub mod fast;
+
 use base64::alphabet;
 use base64::engine::{DecodePaddingMode, Engine, GeneralPurpose, GeneralPurposeConfig};
 use serde::{Deserialize, Serialize};

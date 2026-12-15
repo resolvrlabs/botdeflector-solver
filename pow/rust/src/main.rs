@@ -1,14 +1,15 @@
-use botdeflector_pow::{solve, solve_challenge_token, Error, Options, Params};
+use botdeflector_pow::{fast, solve, solve_challenge_token, Error, Options, Params};
 use serde::Deserialize;
 use std::io::Read;
 use std::process::ExitCode;
 use std::time::Duration;
 
-const USAGE: &str = "usage: botdeflector-pow [--timeout-ms N] [--pretty] [<challengeToken>]
+const USAGE: &str = "usage: botdeflector-pow [--timeout-ms N] [--pretty] [--fast] [<challengeToken>]
 
 Solves the proof-of-work step of Queue-it's BotDeflector challenge.
 Pass the challengeToken from pow/get as the argument, or pipe either the token or
 {\"challenges\": [...], \"params\": {...}} on stdin.
+--fast uses the faster solver, which gives the same answers.
 
 Exit codes: 0 solved, 1 usage, 2 invalid input, 3 complexity above the limits, 4 no cycle or timed out";
 
@@ -24,6 +25,7 @@ struct ChallengesInput {
 fn main() -> ExitCode {
     let mut timeout_ms = DEFAULT_TIMEOUT_MS;
     let mut pretty = false;
+    let mut use_fast = false;
     let mut token_argument: Option<String> = None;
     let mut arguments = std::env::args().skip(1);
 
@@ -38,6 +40,7 @@ fn main() -> ExitCode {
                 return ExitCode::SUCCESS;
             }
             "--pretty" => pretty = true,
+            "--fast" => use_fast = true,
             "--timeout-ms" => match arguments.next().and_then(|value| value.parse().ok()) {
                 Some(value) => timeout_ms = value,
                 None => return usage("--timeout-ms needs a number"),
@@ -75,13 +78,14 @@ fn main() -> ExitCode {
 
     let result = if input.starts_with('{') {
         match serde_json::from_str::<ChallengesInput>(input) {
-            Ok(challenges_input) => solve(
-                &challenges_input.challenges,
-                &challenges_input.params,
-                &options,
-            ),
+            Ok(ChallengesInput { challenges, params }) if use_fast => {
+                fast::solve(&challenges, &params, &options)
+            }
+            Ok(ChallengesInput { challenges, params }) => solve(&challenges, &params, &options),
             Err(error) => Err(Error::InvalidParams(format!("stdin JSON: {error}"))),
         }
+    } else if use_fast {
+        fast::solve_challenge_token(input, &options)
     } else {
         solve_challenge_token(input, &options)
     };
